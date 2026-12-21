@@ -187,7 +187,8 @@ async function typeText(world, text, kind) {
   const box = page.locator('textarea.excalidraw-wysiwyg');
   try {
     await box.waitFor({ state: 'visible', timeout: h.waitFor(world) });
-  } catch {
+  } catch (err) {
+    if (!h.isTimeout(err)) throw err;
     throw h.failure(page, 'The text box did not open on the canvas.', { hint: 'a dialog or a menu may cover the canvas.' });
   }
   await fillLocator(page, box, text, 'the text box');

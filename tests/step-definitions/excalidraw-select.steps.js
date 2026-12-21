@@ -207,7 +207,8 @@ When(/^(?:I |we )*use the "([^"]*)" action$/, async function (name) {
   const panel = page.locator('.App-menu__left');
   try {
     await panel.waitFor({ state: 'visible', timeout: h.waitFor(this) });
-  } catch {
+  } catch (err) {
+    if (!h.isTimeout(err)) throw err;
     throw h.failure(page, `The side panel is not shown, so there is no "${name}" action.`, { hint: 'select an element first.' });
   }
   const button = panel.getByRole('button', { name, exact: true });
@@ -222,7 +223,7 @@ When(/^(?:I |we )*use the "([^"]*)" action$/, async function (name) {
     });
   }
   const ids = h.live(scene).map((e) => e.id);
-  await h.act(this, `use the "${name}" action`, () => button.first().click({ timeout: h.waitFor(this) }));
+  await h.press(this, button, name);
   if (/^delete$/i.test(name)) await waitCount(this, h.live(scene).length - selected, 'After "Delete"');
   if (/^duplicate$/i.test(name)) {
     await waitCount(this, h.live(scene).length + selected, 'After "Duplicate"');
@@ -316,7 +317,7 @@ async function history(world, what, keys, times) {
       if (await button.isDisabled()) {
         throw h.failure(page, `There is nothing to ${what}${times > 1 ? ` (after ${i} of ${times})` : ''}: the "${what === 'undo' ? 'Undo' : 'Redo'}" button is disabled.`);
       }
-      await h.act(world, `press the "${what === 'undo' ? 'Undo' : 'Redo'}" button`, () => button.click({ timeout: h.waitFor(world) }));
+      await h.press(world, button, what === 'undo' ? 'Undo' : 'Redo');
     }
     const changed = await h.pollPage(page, (b) => {
       let els = [];

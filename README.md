@@ -277,7 +277,7 @@ webship-js read the file the last export or save made.
 | Key | Default | What it does |
 | --- | --- | --- |
 | `path` | `WHITEBOARD_PATH`, else `/` | Where the site serves the whiteboard. |
-| `wait` | `WHITEBOARD_WAIT`, else 20 | How long a step waits for the app (seconds). Keep it below webship-js's 45 s step timeout. |
+| `wait` | `WHITEBOARD_WAIT` (the pack's `cucumber.js` sets 20) | How long a step waits for the app (seconds). Keep it below webship-js's 45 s step timeout. Left unset, a step waits webship-js's own `worldParameters.timeouts` (`step`, and `page` for the board to load; `WEBSHIP_WAIT_STEP`, `WEBSHIP_WAIT_PAGE`). |
 | `fileAccess` | `WHITEBOARD_FILE_ACCESS`, else `download` | In Chromium the app saves and opens files through the browser's file pickers, which a test cannot answer. `download` leaves those pickers out of the pages the suite opens, so the app falls back to downloads and the file chooser, as it does in Firefox. `native` keeps them (the file steps then cannot run). |
 
 ## Accounts

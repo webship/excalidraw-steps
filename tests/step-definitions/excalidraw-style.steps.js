@@ -111,7 +111,7 @@ When(/^(?:I |we )*(zoom in|zoom out|reset the zoom)$/, async function (what) {
     throw h.failure(page, `The board has no "${name}" button.`, { hint: 'the zoom buttons are at the bottom left of the board.' });
   }
   const before = await zoomText(page);
-  await h.act(this, `press "${name}"`, () => button.click({ timeout: h.waitFor(this) }));
+  await h.press(this, button, name);
   if (what === 'reset the zoom' && before === '100%') return;
   const changed = await h.pollPage(page, (b) => {
     const el = Array.from(document.querySelectorAll('button')).find((x) => x.getAttribute('aria-label') === 'Reset zoom');
