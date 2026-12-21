@@ -1,0 +1,9 @@
+node_modules/
+.claude/
+tests/reports/
+screenshots/
+videos/
+*.log
+.DS_Store
+site/build/
+site/build.tmp/

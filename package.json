@@ -1,0 +1,79 @@
+{
+  "name": "@webship-js/excalidraw-steps",
+  "version": "2.0.0",
+  "description": "Cucumber step definitions for the open-source whiteboard (Excalidraw), a plugin for webship-js (Playwright and Cucumber): drawing rectangles, diamonds, ellipses, arrows, lines and free-hand strokes, adding texts and labels, connecting shapes with arrows, selecting, duplicating, dragging and deleting, undo and redo, counting the elements on the canvas, the main menu and its dialogs, exporting to PNG or SVG as a download, saving a drawing file and opening one.",
+  "main": "tests/step-definitions/excalidraw-defaults.js",
+  "files": [
+    "tests/step-definitions/",
+    "tests/features/",
+    "tests/assets/",
+    "site/fetch-build.sh",
+    "site/localize-build.js",
+    "assets/logo.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "cucumber-js --config cucumber.js",
+    "test:dry": "cucumber-js --config cucumber.js --dry-run",
+    "test:examples": "node tests/check-examples.js",
+    "test:paths": "node tests/check-paths.js",
+    "test:must-fail": "node tests/check-must-fail.js",
+    "test:chromium": "BROWSER=chromium cucumber-js --config cucumber.js",
+    "test:firefox": "BROWSER=firefox cucumber-js --config cucumber.js",
+    "test:webkit": "BROWSER=webkit cucumber-js --config cucumber.js",
+    "test:headed": "HEADLESS=false cucumber-js --config cucumber.js",
+    "generate-reports": "generate-reports",
+    "test:fast": "SLOW_MO=0 cucumber-js --config cucumber.js",
+    "site": ".github/scripts/start-standalone.sh",
+    "site:stop": ".github/scripts/start-standalone.sh stop"
+  },
+  "keywords": [
+    "webship-js",
+    "excalidraw",
+    "whiteboard",
+    "drawing",
+    "diagram",
+    "canvas",
+    "sketch",
+    "export-png",
+    "export-svg",
+    "cucumber",
+    "cucumber-js",
+    "playwright",
+    "bdd",
+    "gherkin",
+    "step-definitions",
+    "e2e-testing"
+  ],
+  "author": "Webship.co",
+  "funding": {
+    "type": "individual",
+    "url": "https://webship.co/sponsor"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webship/excalidraw-steps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webship/excalidraw-steps/issues"
+  },
+  "homepage": "https://github.com/webship/excalidraw-steps#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">= 24.0"
+  },
+  "peerDependencies": {
+    "webship-js": "^2.0.21"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.0",
+    "webship-js": "^2.0.21"
+  },
+  "overrides": {
+    "@cucumber/cucumber": "^12"
+  }
+}
