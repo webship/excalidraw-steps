@@ -193,7 +193,7 @@ Then(/^the board menu should( not)? offer "([^"]*)"$/, async function (not, item
 When(/^(?:I |we )*reset the canvas$/, async function () {
   await h.chooseInMainMenu(this, 'Reset the canvas');
   const box = await h.waitForDialog(this, 'Clear canvas');
-  await h.act(this, 'press "Confirm" in the "Clear canvas" dialog', () => box.getByRole('button', { name: 'Confirm', exact: true }).click({ timeout: h.waitFor(this) }));
+  await h.press(this, box.getByRole('button', { name: 'Confirm', exact: true }), 'Confirm');
   const { held, scene } = await h.waitForScene(this, { count: 0 });
   if (!held) throw h.failure(this.page, 'The canvas was not cleared.', { found: h.describe(h.live(scene)) });
   this.whiteboardSlot = 0;
@@ -217,7 +217,8 @@ Then(/^the "([^"]*)" board dialog should( not)? be open$/, async function (title
   const box = h.dialog(this.page).filter({ has: this.page.locator(h.DIALOG_TITLE, { hasText: title }) });
   try {
     await box.first().waitFor({ state: 'hidden', timeout: h.waitFor(this) });
-  } catch {
+  } catch (err) {
+    if (!h.isTimeout(err)) throw err;
     throw h.failure(this.page, `The "${title}" board dialog should not be open, but it is.`, { hint: 'close it first: When I close the board dialog' });
   }
 });
@@ -236,7 +237,8 @@ Then(/^the board dialog should say "([^"]*)"$/, async function (text) {
   try {
     await box.waitFor({ state: 'visible', timeout: h.waitFor(this) });
     await box.getByText(text).first().waitFor({ state: 'visible', timeout: h.waitFor(this) });
-  } catch {
+  } catch (err) {
+    if (!h.isTimeout(err)) throw err;
     const said = await box.innerText().catch(() => '');
     throw h.failure(this.page, `The board dialog should say "${text}".`, { found: said ? `"${h.clean(said)}"` : 'no dialog', hint: 'the text must be part of what the dialog reads, letter case included.' });
   }
@@ -269,14 +271,16 @@ When(/^(?:I |we )*(?:press "([^"]*)" in|close) the board dialog$/, async functio
       const names = await box.getByRole('button').evaluateAll((b) => b.map((x) => x.getAttribute('aria-label') || x.textContent.trim()));
       throw h.failure(this.page, `The dialog has no "${button}" button.`, { found: h.listed(names), hint: 'use a button name as the dialog shows it.' });
     }
-    await h.act(this, `press "${button}" in the board dialog`, () => target.first().click({ timeout: h.waitFor(this) }));
+    await h.press(this, target, button);
     return;
   }
   const close = box.locator('.Modal__close, button[aria-label="Close"]');
+  // The dialog is shown (waited for above) and draws its close button with it: a read of what it has, not a wait.
   if (await close.count()) {
-    await h.act(this, 'close the board dialog', () => close.first().click({ timeout: h.waitFor(this) }));
+    await h.press(this, close, 'Close', 'close what covers the dialog first.');
   } else {
-    // No close button: a click outside the dialog closes it, as a person does.
+    // No close button: a click outside the dialog closes it, as a person does. A click at a place of the
+    // background, not on a control, so not clickLocator (which clicks an element's middle).
     const outside = this.page.locator('.Modal__background').first();
     await h.act(this, 'close the board dialog by clicking outside it',
       () => outside.click({ position: { x: 8, y: 8 }, timeout: h.waitFor(this) }));

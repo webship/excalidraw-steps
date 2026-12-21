@@ -25,7 +25,7 @@ const path = require('path');
 const os = require('os');
 const wjs = require('webship-js/tests/step-definitions/webship');
 
-const { friendly, isTimeout, pollPage, gotoUrl } = wjs;
+const { friendly, isTimeout, pollPage, gotoUrl, waitBudget, clickLocator } = wjs;
 
 /**
  * webship-js's resolveAssetFile (the project's tests/assets/, then the project, then webship-js), then this pack's own
@@ -82,8 +82,10 @@ function plural(n, word) {
 }
 
 /**
- * Runs an action on the page (a click, a press) and turns a Playwright error into a plain failure: what could not be
- * done, why, and a hint. The shape of webship-js's own actOrExplain (not exported: gap G3).
+ * Runs an action on the page that is not a click (setting a switch or a radio with setChecked) and turns a
+ * Playwright error into a plain failure: what could not be done, why, and a hint. The shape of webship-js's
+ * actOrExplain. A click goes through `press` (webship-js's clickLocator) instead. Kept until webship-js has a
+ * friendly helper for actions other than a click: https://github.com/webship/webship-js/issues/790
  */
 async function act(world, label, fn, hint) {
   try {
@@ -97,6 +99,15 @@ async function act(world, label, fn, hint) {
   }
 }
 
+/**
+ * Clicks a located element the way a person does, with webship-js's clickLocator: the one visible match, through
+ * Playwright's actionability, within the step's wait; a failure says why (nothing matches, hidden, disabled, or
+ * what is on top of it).
+ */
+async function press(world, loc, name, hint) {
+  await clickLocator(world.page, loc, name, { world, timeout: waitFor(world), hint });
+}
+
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
@@ -106,9 +117,14 @@ function settings(world) {
   return (world.parameters && world.parameters.whiteboard) || {};
 }
 
-/** How long a step waits (milliseconds): worldParameters.whiteboard.wait seconds, 20 by default. */
-function waitFor(world) {
-  return Number(settings(world).wait || 20) * 1000;
+/**
+ * How long a step waits (milliseconds): worldParameters.whiteboard.wait seconds when it is set (WHITEBOARD_WAIT in
+ * the pack's cucumber.js), else webship-js's waitBudget of the kind (`step` for what a step waits to see, `page`
+ * for the whiteboard to load; worldParameters.timeouts, WEBSHIP_WAIT_STEP / _PAGE).
+ */
+function waitFor(world, kind = 'step') {
+  const seconds = Number(settings(world).wait);
+  return seconds > 0 ? seconds * 1000 : waitBudget(world, kind);
 }
 
 /** The address of the whiteboard: worldParameters.whiteboard.path (default "/") on the launch URL. */
@@ -177,7 +193,7 @@ async function waitForBoard(world) {
   const page = world.page;
   const ready = await pollPage(page, () => Boolean(
     document.querySelector('[data-testid="toolbar-selection"]') && document.querySelector('canvas.interactive')
-  ), null, waitFor(world));
+  ), null, waitFor(world, 'page'));
   if (!ready) {
     throw failure(page, 'The whiteboard did not show its toolbar and canvas.', {
       found: `the page "${await page.title().catch(() => '')}"`,
@@ -353,7 +369,7 @@ async function pickTool(world, name) {
   const id = toolId(page, name);
   const input = page.getByTestId(`toolbar-${id}`);
   await input.waitFor({ state: 'attached', timeout: waitFor(world) });
-  await act(world, `pick the "${name}" tool`, () => page.locator('label', { has: input }).click({ timeout: waitFor(world) }));
+  await press(world, page.locator('label', { has: input }), `the "${name}" tool`);
   const on = await pollPage(page, (sel) => Boolean(document.querySelector(sel) && document.querySelector(sel).checked),
     `[data-testid="toolbar-${id}"]`, waitFor(world));
   if (!on) {
@@ -390,7 +406,7 @@ async function openMainMenu(world) {
   const trigger = page.getByTestId('main-menu-trigger');
   await trigger.waitFor({ state: 'visible', timeout: waitFor(world) });
   if ((await trigger.getAttribute('aria-expanded')) !== 'true') {
-    await act(world, 'open the board menu', () => trigger.click({ timeout: waitFor(world) }));
+    await press(world, trigger, 'the board menu');
   }
   await page.locator('.main-menu .dropdown-menu-container, [role="menu"]').first()
     .waitFor({ state: 'visible', timeout: waitFor(world) });
@@ -413,7 +429,7 @@ async function chooseInMainMenu(world, item) {
   if (index < 0) {
     throw failure(page, `The board menu has no item "${item}".`, { found: listed(items) });
   }
-  await act(world, `choose "${item}" in the board menu`, () => page.locator('.main-menu [role="menuitem"], .main-menu .dropdown-menu-item').nth(index).click({ timeout: waitFor(world) }));
+  await press(world, page.locator('.main-menu [role="menuitem"], .main-menu .dropdown-menu-item').nth(index), item);
 }
 
 /** Waits for the dialog of the app titled `title`; fails with the dialog that is open, if any. */
@@ -422,7 +438,8 @@ async function waitForDialog(world, title) {
   const box = dialog(page).filter({ has: page.locator(DIALOG_TITLE, { hasText: title }) });
   try {
     await box.first().waitFor({ state: 'visible', timeout: waitFor(world) });
-  } catch {
+  } catch (err) {
+    if (!isTimeout(err)) throw err;
     const open = await dialog(page).locator(DIALOG_TITLE).allInnerTexts();
     throw failure(page, `The "${title}" dialog did not open.`, {
       found: open.length ? `the dialog ${listed(open)}` : 'no dialog',
@@ -482,6 +499,7 @@ function savedElements(world) {
 
 module.exports = {
   act,
+  press,
   clean,
   same,
   listed,

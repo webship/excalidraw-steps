@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/excalidraw-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for the open-source whiteboard (Excalidraw), a plugin for webship-js (Playwright and Cucumber): drawing rectangles, diamonds, ellipses, arrows, lines and free-hand strokes, adding texts and labels, connecting shapes with arrows, selecting, duplicating, dragging and deleting, undo and redo, counting the elements on the canvas, the main menu and its dialogs, exporting to PNG or SVG as a download, saving a drawing file and opening one.",
   "main": "tests/step-definitions/excalidraw-defaults.js",
   "files": [
@@ -11,7 +11,8 @@
     "site/localize-build.js",
     "assets/logo.svg",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "cucumber-js --config cucumber.js",
@@ -67,11 +68,11 @@
     "node": ">= 24.0"
   },
   "peerDependencies": {
-    "webship-js": "^2.0.21"
+    "webship-js": "^2.0.22"
   },
   "devDependencies": {
     "tsx": "^4.23.0",
-    "webship-js": "^2.0.21"
+    "webship-js": "^2.0.22"
   },
   "overrides": {
     "@cucumber/cucumber": "^12"

@@ -51,13 +51,13 @@ When(/^(?:I |we )*export the drawing as (PNG|SVG)(?: with "([^"]*)" (on|off))?$/
   const box = await openExport(this);
   // "Only selected" shows when something is selected, and is on: the step exports the drawing, so it is turned off
   // (unless the step names it).
+  // The dialog is shown (openExport waited for it) and draws its switches with it: a read of what it has, not a wait.
   if (!(name && /^only selected$/i.test(name)) && await box.getByLabel('Only selected', { exact: true }).count()) {
     await setSwitch(this, box, 'Only selected', false);
   }
   if (name) await setSwitch(this, box, name, state === 'on');
   const button = box.getByRole('button', { name: `Export to ${format}`, exact: true });
-  const file = await h.captureDownload(this, () => h.act(this, `press "Export to ${format}"`,
-    () => button.click({ timeout: h.waitFor(this) })), `the ${format} export`);
+  const file = await h.captureDownload(this, () => h.press(this, button, `Export to ${format}`), `the ${format} export`);
   const kind = h.fileKind(file.content);
   if (kind !== format) {
     throw h.failure(this.page, `The ${format} export saved a ${kind} file "${file.filename}".`);
@@ -147,8 +147,7 @@ When(/^(?:I |we )*save the drawing to a file$/, async function () {
   await h.chooseInMainMenu(this, 'Save to...');
   const box = await h.waitForDialog(this, 'Save to');
   const button = box.getByRole('button', { name: 'Save to file', exact: true });
-  const file = await h.captureDownload(this, () => h.act(this, 'press "Save to file"',
-    () => button.click({ timeout: h.waitFor(this) })), 'the drawing');
+  const file = await h.captureDownload(this, () => h.press(this, button, 'Save to file'), 'the drawing');
   if (h.fileKind(file.content) !== 'drawing') {
     throw h.failure(this.page, `"Save to file" saved a ${h.fileKind(file.content)} file "${file.filename}", not a drawing.`);
   }
@@ -198,7 +197,7 @@ When(/^(?:I |we )*open the drawing file "([^"]*)"$/, async function (name) {
     await h.chooseInMainMenu(this, 'Open');
     if (hadContent) {
       const box = await h.waitForDialog(this, 'Load from file');
-      await h.act(this, 'press "Load from file"', () => box.getByRole('button', { name: 'Load from file', exact: true }).click({ timeout: h.waitFor(this) }));
+      await h.press(this, box.getByRole('button', { name: 'Load from file', exact: true }), 'Load from file');
     }
   };
   let picked;
